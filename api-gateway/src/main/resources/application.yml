@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: product-service
+          uri: lb://PRODUCT-SERVICE
+          predicates:
+            - Path=/api/products/**
+        - id: order-service
+          uri: lb://ORDER-SERVICE
+          predicates:
+            - Path=/api/orders/**
+      default-filters:
+        - RemoveRequestHeader=Cookie
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:change-this-demo-secret-please-1234567890}
+    expirySeconds: ${JWT_EXPIRY_SECONDS:3600}
+    cookieName: ${JWT_COOKIE_NAME:ACCESS_TOKEN}
+    sameSite: ${JWT_SAMESITE:Lax}   # Use None for cross-site, requires Secure
+    secure: ${JWT_SECURE:false}      # true if you're on HTTPS
+    domain: ${JWT_COOKIE_DOMAIN:}    # optional, e.g. localhost or your dev domain
+    path: /
